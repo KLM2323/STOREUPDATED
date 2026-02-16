@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>StockTracker — Inventory Management</title>
+
+    <!-- PWA Meta -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="StockTracker">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="StockTracker">
+    <meta name="msapplication-TileColor" content="#4f46e5">
+    <meta name="msapplication-TileImage" content="icons/icon-144.png">
+
+    <!-- App Icons -->
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="icons/icon-512.png">
+
+    <!-- Splash screen color -->
+    <meta name="msapplication-navbutton-color" content="#4f46e5">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <span class="logo-icon">&#128230;</span>
+            <h2>StockTracker</h2>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#" class="nav-link active" data-page="dashboard"><span class="nav-icon">&#127968;</span> Dashboard</a></li>
+                <li><a href="#" class="nav-link" data-page="add-stock"><span class="nav-icon">&#10133;</span> Add New Stock</a></li>
+                <li><a href="#" class="nav-link" data-page="inventory"><span class="nav-icon">&#128451;</span> All Inventory</a></li>
+                <li><a href="#" class="nav-link" data-page="old-stock"><span class="nav-icon">&#128197;</span> Old Stock</a></li>
+                <li><a href="#" class="nav-link" data-page="tracking"><span class="nav-icon">&#128269;</span> Stock Tracking</a></li>
+            </ul>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="btn-clear" onclick="confirmClearAll()">&#128465; Clear All Data</button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle">&#9776;</button>
+            <h1 id="pageTitle">Dashboard</h1>
+            <div class="topbar-right">
+                <span class="date-display" id="currentDate"></span>
+            </div>
+        </header>
+
+        <!-- ==================== DASHBOARD PAGE ==================== -->
+        <section class="page active" id="page-dashboard">
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <div class="stat-icon">&#128230;</div>
+                    <div class="stat-info">
+                        <h3 id="totalItems">0</h3>
+                        <p>Total Items</p>
+                    </div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon">&#128200;</div>
+                    <div class="stat-info">
+                        <h3 id="totalQuantity">0</h3>
+                        <p>Total Quantity</p>
+                    </div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon">&#9888;&#65039;</div>
+                    <div class="stat-info">
+                        <h3 id="lowStockCount">0</h3>
+                        <p>Low Stock Alerts</p>
+                    </div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-icon">&#128197;</div>
+                    <div class="stat-info">
+                        <h3 id="oldStockCount">0</h3>
+                        <p>Old Stock (90+ days)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="card">
+                    <h3 class="card-title">&#128338; Recent Activity</h3>
+                    <div class="card-body" id="recentActivity">
+                        <p class="empty-msg">No recent activity</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 class="card-title">&#9888;&#65039; Low Stock Items</h3>
+                    <div class="card-body" id="lowStockList">
+                        <p class="empty-msg">No low stock items</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ADD STOCK PAGE ==================== -->
+        <section class="page" id="page-add-stock">
+            <div class="card form-card">
+                <h3 class="card-title">&#10133; Add New Stock Entry</h3>
+                <form id="stockForm" onsubmit="handleAddStock(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="itemName">Item Name *</label>
+                            <input type="text" id="itemName" placeholder="Enter item name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="itemSKU">SKU / Item Code *</label>
+                            <input type="text" id="itemSKU" placeholder="e.g., SKU-001" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="itemCategory">Category *</label>
+                            <select id="itemCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Clothing">Clothing</option>
+                                <option value="Grocery">Grocery</option>
+                                <option value="Furniture">Furniture</option>
+                                <option value="Stationery">Stationery</option>
+                                <option value="Hardware">Hardware</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="itemQuantity">Quantity *</label>
+                            <input type="number" id="itemQuantity" placeholder="Enter quantity" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="itemPrice">Unit Price (₹) *</label>
+                            <input type="number" id="itemPrice" placeholder="Price per unit" min="0" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="itemSupplier">Supplier</label>
+                            <input type="text" id="itemSupplier" placeholder="Supplier name">
+                        </div>
+                        <div class="form-group">
+                            <label for="itemDate">Stock Date *</label>
+                            <input type="date" id="itemDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lowStockThreshold">Low Stock Alert At</label>
+                            <input type="number" id="lowStockThreshold" placeholder="e.g., 10" min="1" value="10">
+                        </div>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="itemNotes">Notes</label>
+                        <textarea id="itemNotes" rows="3" placeholder="Additional notes..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="formSubmitBtn">&#10133; Add Stock</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">&#128260; Reset</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==================== INVENTORY PAGE ==================== -->
+        <section class="page" id="page-inventory">
+            <div class="card">
+                <div class="table-controls">
+                    <div class="search-box">
+                        <input type="text" id="searchInventory" placeholder="&#128269; Search items..." oninput="renderInventory()">
+                    </div>
+                    <div class="filter-group">
+                        <select id="filterCategory" onchange="renderInventory()">
+                            <option value="">All Categories</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Clothing">Clothing</option>
+                            <option value="Grocery">Grocery</option>
+                            <option value="Furniture">Furniture</option>
+                            <option value="Stationery">Stationery</option>
+                            <option value="Hardware">Hardware</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <select id="sortBy" onchange="renderInventory()">
+                            <option value="date-desc">Newest First</option>
+                            <option value="date-asc">Oldest First</option>
+                            <option value="name-asc">Name A-Z</option>
+                            <option value="name-desc">Name Z-A</option>
+                            <option value="qty-asc">Qty Low-High</option>
+                            <option value="qty-desc">Qty High-Low</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table" id="inventoryTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Item Name</th>
+                                <th>SKU</th>
+                                <th>Category</th>
+                                <th>Qty</th>
+                                <th>Price (₹)</th>
+                                <th>Supplier</th>
+                                <th>Stock Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryBody">
+                        </tbody>
+                    </table>
+                </div>
+                <p class="empty-msg" id="emptyInventory" style="display:none;">No inventory items found.</p>
+            </div>
+        </section>
+
+        <!-- ==================== OLD STOCK PAGE ==================== -->
+        <section class="page" id="page-old-stock">
+            <div class="card">
+                <h3 class="card-title">&#128197; Old Stock (90+ days since entry)</h3>
+                <div class="table-wrapper">
+                    <table class="data-table" id="oldStockTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Item Name</th>
+                                <th>SKU</th>
+                                <th>Category</th>
+                                <th>Qty</th>
+                                <th>Price (₹)</th>
+                                <th>Stock Date</th>
+                                <th>Age (Days)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="oldStockBody">
+                        </tbody>
+                    </table>
+                </div>
+                <p class="empty-msg" id="emptyOldStock" style="display:none;">No old stock items found.</p>
+            </div>
+        </section>
+
+        <!-- ==================== TRACKING PAGE ==================== -->
+        <section class="page" id="page-tracking">
+            <div class="card">
+                <h3 class="card-title">&#128269; Complete Stock Tracking Log</h3>
+                <div class="table-controls">
+                    <div class="search-box">
+                        <input type="text" id="searchTracking" placeholder="&#128269; Search logs..." oninput="renderTracking()">
+                    </div>
+                    <div class="filter-group">
+                        <select id="filterAction" onchange="renderTracking()">
+                            <option value="">All Actions</option>
+                            <option value="ADDED">Added</option>
+                            <option value="UPDATED">Updated</option>
+                            <option value="STOCK_IN">Stock In</option>
+                            <option value="STOCK_OUT">Stock Out</option>
+                            <option value="DELETED">Deleted</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table class="data-table" id="trackingTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Date &amp; Time</th>
+                                <th>Item Name</th>
+                                <th>SKU</th>
+                                <th>Action</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trackingBody">
+                        </tbody>
+                    </table>
+                </div>
+                <p class="empty-msg" id="emptyTracking" style="display:none;">No tracking records found.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Stock In/Out Modal -->
+    <div class="modal-overlay" id="stockModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Adjust Stock</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="modalItemInfo"></p>
+                <div class="form-group">
+                    <label for="adjustType">Action</label>
+                    <select id="adjustType">
+                        <option value="in">Stock In (Add)</option>
+                        <option value="out">Stock Out (Remove)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="adjustQty">Quantity</label>
+                    <input type="number" id="adjustQty" min="1" placeholder="Enter quantity" required>
+                </div>
+                <div class="form-group">
+                    <label for="adjustReason">Reason / Note</label>
+                    <input type="text" id="adjustReason" placeholder="e.g., Sold, Restocked, Damaged...">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="confirmAdjustStock()">Confirm</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" id="bottomNav">
+        <a href="#" class="bottom-nav-item active" data-page="dashboard">
+            <span class="bottom-nav-icon">&#127968;</span>
+            <span class="bottom-nav-label">Home</span>
+        </a>
+        <a href="#" class="bottom-nav-item" data-page="add-stock">
+            <span class="bottom-nav-icon">&#10133;</span>
+            <span class="bottom-nav-label">Add</span>
+        </a>
+        <a href="#" class="bottom-nav-item" data-page="inventory">
+            <span class="bottom-nav-icon">&#128451;</span>
+            <span class="bottom-nav-label">Inventory</span>
+        </a>
+        <a href="#" class="bottom-nav-item" data-page="old-stock">
+            <span class="bottom-nav-icon">&#128197;</span>
+            <span class="bottom-nav-label">Old Stock</span>
+        </a>
+        <a href="#" class="bottom-nav-item" data-page="tracking">
+            <span class="bottom-nav-icon">&#128269;</span>
+            <span class="bottom-nav-label">Tracking</span>
+        </a>
+    </nav>
+
+    <!-- Install Prompt Banner -->
+    <div class="install-banner" id="installBanner">
+        <div class="install-banner-text">
+            <strong>&#128242; Install StockTracker</strong>
+            <p>Add to home screen for the best experience</p>
+        </div>
+        <div class="install-banner-actions">
+            <button class="btn btn-primary btn-sm" id="installBtn">Install</button>
+            <button class="btn btn-secondary btn-sm" onclick="dismissInstall()">Later</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
